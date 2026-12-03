@@ -287,7 +287,7 @@
 
   function loop(now) {
     raf = 0;
-    const dt = Math.min(48, now - (last || now));
+    const dt = Math.max(0, Math.min(48, now - (last || now)));
     last = now;
     const tau = reduced() ? 0 : S.caret.glide;
     if (!tgt) return;

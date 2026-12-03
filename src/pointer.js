@@ -129,6 +129,7 @@
       if (/pointer|grab/.test(c)) k = 'hand';
       else if (/text/.test(c)) k = 'text';
       else if (/crosshair/.test(c)) k = 'cross';
+      else if (/^none/.test(c)) k = 'none';     // the site hides the pointer and draws its own
     } catch (e) { /* element is gone */ }
     if (sheet) sheet.disabled = false;
     return k;
@@ -142,7 +143,7 @@
     if (key === skinKey) return;
     skinKey = key;
     let def = SKINS[name];
-    let ctx = S.pointer.morph ? ctxKind : 'arrow';
+    let ctx = S.pointer.morph && ctxKind !== 'none' ? ctxKind : 'arrow';
     if (!def.round && ctx === 'text') def = IBEAM;
     else if (!def.round && ctx === 'hand') def = HAND;
     cur.className = 'cur on' + (def.round || SKINS[name].round ? ' round' : '') + (SKINS[name].glow ? ' glow' : '');
@@ -198,7 +199,8 @@
     if (!root) return;
     const dt = Math.min(40, now - (last || now));
     last = now;
-    const wantCur = wantsCursor() && inside;
+    const siteOwn = ctxKind === 'none' && !S.pointer.override;   // step aside where the site draws its own pointer
+    const wantCur = wantsCursor() && inside && !siteOwn;
 
     // follow the real pointer
     const tau = (S.pointer.on && !reduced()) ? S.pointer.smooth : 0;

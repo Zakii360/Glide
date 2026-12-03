@@ -32,7 +32,8 @@
       size: 1,               // times normal
       smooth: 0,             // ms the pointer takes to catch up (0 = exact)
       color: 'theme',        // theme | a #hex
-      morph: true            // changes shape over links, text and while pressed
+      morph: true,           // changes shape over links, text and while pressed
+      override: false        // draw ours even on sites that hide the pointer and draw their own
     },
     shake: {
       on: true,              // shake the mouse and the pointer grows

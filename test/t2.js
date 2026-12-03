@@ -62,6 +62,16 @@ const FIX = `<!doctype html><meta charset=utf-8><body style="margin:0;font:18px 
     const k = (await st()).ctxKind; ok(k === name, `arrow skin over ${name} target -> ${k}`);
     await page.screenshot({ path: `ctx-${name}.png`, clip: { x: x - 45, y: y - 40, width: 100, height: 80 } });
   }
+  // --- a site that hides the pointer and draws its own
+  await page.evaluate(() => { const d = document.createElement('div'); d.id = 'ownCur'; d.style.cssText = 'position:fixed;left:380px;top:250px;width:120px;height:80px;cursor:none;background:#ddd'; document.body.appendChild(d); });
+  await page.mouse.move(400, 270); await page.mouse.move(405, 272); await page.waitForTimeout(350);
+  let own = await st(); ok(own.ctxKind === 'none' && !own.drawn, `steps aside where the site draws its own pointer (${own.ctxKind}, drawn ${own.drawn})`);
+  await set({ pointer: { override: true } }); await page.waitForTimeout(150);
+  await page.mouse.move(410, 275); await page.mouse.move(415, 277); await page.waitForTimeout(350);
+  own = await st(); ok(own.drawn, `override draws ours there too (drawn ${own.drawn})`);
+  await set({ pointer: { override: false } });
+  await page.evaluate(() => document.getElementById('ownCur').remove());
+  await page.mouse.move(300, 330); await page.waitForTimeout(200);
   await set({ pointer: { skin: 'ring' } });
   await page.mouse.move(85, 160); await page.mouse.move(90, 160); await page.waitForTimeout(350);
   await page.screenshot({ path: 'ctx-ring-hand.png', clip: { x: 45, y: 120, width: 100, height: 80 } });
