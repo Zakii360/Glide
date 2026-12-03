@@ -1,4 +1,4 @@
-const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path'); const os = require('os'); const { execFileSync } = require('child_process');
+const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path'); const os = require('os');
 const EXT = path.resolve(__dirname, '../dist/chrome');
 const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end('<body style="margin:0;height:700px"><textarea id=ta style="position:absolute;left:600px;top:50px"></textarea>'); }).listen(8124);
 (async () => {
@@ -12,12 +12,16 @@ const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html
   for (const [x, y] of [[200, 300], [150, 480]]) {
     await p.mouse.move(x - 30, y - 30); await p.mouse.move(x, y, { steps: 5 }); await p.waitForTimeout(800);
     await p.screenshot({ path: 'seq.png' });
-    const py = execFileSync('python3', ['-c', `
-from PIL import Image
-im=Image.open('seq.png').convert('RGB'); w,h=im.size
-d=[(x,y) for x in range(${x}-5,${x}+40) for y in range(${y}-5,${y}+45) if sum(im.getpixel((x,y)))<120]
-print(min(d)[0] if d else None, min(y for x,y in d) if d else None, len(d))`]).toString().trim();
-    const n = +py.split(' ')[2]; console.log((n > 20 ? 'PASS' : 'FAIL') + ` real Chrome draws the custom pointer at ${x},${y} (${n} dark pixels)`); if (n <= 20) process.exitCode = 1;
+    const b64 = fs.readFileSync('seq.png').toString('base64');
+    const n = await pop.evaluate(async ([b64, x, y]) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const d = g.getImageData(x - 5, y - 5, 45, 50).data; let k = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 120) k++;
+      return k;
+    }, [b64, x, y]);
+    console.log((n > 20 ? 'PASS' : 'FAIL') + ` real Chrome draws the custom pointer at ${x},${y} (${n} dark pixels)`); if (n <= 20) process.exitCode = 1;
   }
   await ctx.close(); srv.close();
 })();

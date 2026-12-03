@@ -279,6 +279,12 @@
     wrap.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px)`;
   }
 
+  function nextFrame() {
+    const id = raf = requestAnimationFrame(loop);
+    // headless test browsers can park animation frames, so the tests also get a timer
+    if (globalThis.__GLIDE_TEST__) setTimeout(() => { if (raf === id) { cancelAnimationFrame(id); loop(performance.now()); } }, 80);
+  }
+
   function loop(now) {
     raf = 0;
     const dt = Math.min(48, now - (last || now));
@@ -302,7 +308,7 @@
       if (!moving) { head.x = tgt.x; head.y = tgt.y; head.h = tgt.h; tail.x = tgt.x; }
     }
     render();
-    if (moving) raf = requestAnimationFrame(loop);
+    if (moving) nextFrame();
     else last = 0;
   }
 
@@ -319,7 +325,7 @@
     }
     if (lineChange) tail.x = head.x;
     head.charW = p.charW;
-    if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
+    if (!raf) { last = 0; nextFrame(); }
   }
 
   // ---------------------------------------------------------------- the update cycle
@@ -383,11 +389,15 @@
   function schedule(cause) {
     if (!pending || cause !== 'scroll' && cause !== 'poll') pending = cause;
     if (pendingRaf) return;
-    pendingRaf = requestAnimationFrame(() => {
+    const fire = () => {
+      if (!pendingRaf) return;
       pendingRaf = 0;
       const c = pending; pending = '';
       update(c);
-    });
+    };
+    pendingRaf = requestAnimationFrame(fire);
+    // headless test browsers can park animation frames, so the tests also get a timer
+    if (globalThis.__GLIDE_TEST__) setTimeout(fire, 60);
   }
 
   function teardown() {

@@ -94,6 +94,7 @@ After blank line.</textarea>
   }));
   const end = await page.evaluate(() => { const s = __glideCaret.state(); return { head: s.head.x, tgt: s.tgt.x }; });
   ok(mid.head < mid.tgt - 1 || Math.abs(mid.head - mid.tgt) < 0.5, `glide lags then settles (mid ${mid.head.toFixed(1)}/${mid.tgt.toFixed(1)}, end ${end.head.toFixed(1)}/${end.tgt.toFixed(1)})`);
+  ok(end.tgt > 100, 'typing moved the caret target (' + end.tgt.toFixed(1) + ')');
   ok(Math.abs(end.head - end.tgt) < 0.2, 'glide settles exactly');
   if (Math.abs(end.head - end.tgt) >= 0.2) console.log('STATE', JSON.stringify(await page.evaluate(() => { const s = __glideCaret.state(); return { head: s.head, tail: s.tail, tgt: s.tgt, raf: s.raf, pr: s.pendingRaf, pend: s.pending, shown: s.shown, active: document.activeElement.id, sel: document.activeElement.selectionStart, hidden: document.hidden }; })));
 
