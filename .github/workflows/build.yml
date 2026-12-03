@@ -1,0 +1,26 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y xvfb zip
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glide-firefox
+          path: dist/glide-firefox.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glide-chrome
+          path: dist/glide-chrome.zip
