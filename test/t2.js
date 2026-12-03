@@ -4,7 +4,7 @@ const FIX = `<!doctype html><meta charset=utf-8><body style="margin:0;font:18px 
 <a id=lnk href="#" style="position:absolute;left:40px;top:140px;display:inline-block;padding:10px 18px;background:#3b82f6;color:#fff;border-radius:999px;text-decoration:none;cursor:pointer">A link button</a>
 <input id=inp value="Type here" style="position:absolute;left:40px;top:220px;width:240px;height:38px;padding:0 12px;font:18px system-ui">`;
 (async () => {
-  const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 620, height: 420 }, deviceScaleFactor: 2 });
+  const b = await chromium.launch({ channel: 'chromium', args: ['--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] }); const page = await b.newPage({ viewport: { width: 620, height: 420 }, deviceScaleFactor: 2 });
   page.on('pageerror', e => console.log('PAGEERR', e.message));
   const inject = await setup(page, {});
   await page.setContent(FIX); await inject();
@@ -17,7 +17,7 @@ const FIX = `<!doctype html><meta charset=utf-8><body style="margin:0;font:18px 
   const samples = await page.evaluate(() => new Promise(res => {
     const out = []; const t0 = performance.now();
     document.getElementById('inp').setSelectionRange(9, 9);
-    const f = () => { const s = __glideCaret.state(); out.push([Math.round(performance.now() - t0), +s.head.x.toFixed(1), +s.tail.x.toFixed(1), +s.tgt.x.toFixed(1)]); if (performance.now() - t0 < 520) requestAnimationFrame(f); else res(out); };
+    const f = () => { const s = __glideCaret.state(); out.push([Math.round(performance.now() - t0), +s.head.x.toFixed(1), +s.tail.x.toFixed(1), +s.tgt.x.toFixed(1)]); const el = performance.now() - t0; if (el < 3000 && (el < 520 || Math.abs(s.head.x - s.tgt.x) > 0.2)) requestAnimationFrame(f); else res(out); };
     requestAnimationFrame(f);
   }));
   const xs = samples.map(s => s[1]);
@@ -35,7 +35,7 @@ const FIX = `<!doctype html><meta charset=utf-8><body style="margin:0;font:18px 
   let s1 = await st();
   ok(s1.intensity > 0.3 && s1.drawn && s1.hidden, 'shake detected, pointer drawn, native hidden ' + JSON.stringify({ i: +s1.intensity.toFixed(2), sc: +s1.shakeScale.toFixed(2) }));
   await page.screenshot({ path: 'shake.png', clip: { x: 150, y: 220, width: 320, height: 200 } });
-  await page.waitForTimeout(2200);
+  await page.waitForFunction(() => { const s = __glidePointer.state(); return !s.drawn && Math.abs(s.shakeScale - 1) < 0.05; }, null, { timeout: 6000, polling: 50 }).catch(() => {});
   s1 = await st();
   ok(!s1.drawn && !s1.hidden && Math.abs(s1.shakeScale - 1) < 0.05, 'pointer returns to normal after shaking stops ' + JSON.stringify({ d: s1.drawn, h: s1.hidden, sc: +s1.shakeScale.toFixed(2) }));
 
@@ -73,7 +73,7 @@ const FIX = `<!doctype html><meta charset=utf-8><body style="margin:0;font:18px 
   await page.waitForTimeout(60);
   const lag = await st();
   ok(lag.pos.x < lag.real.x - 40, `smoothing lags the pointer behind the real mouse (pos ${lag.pos.x.toFixed(0)} real ${lag.real.x})`);
-  await page.waitForTimeout(900);
+  await page.waitForFunction(() => { const s = __glidePointer.state(); return Math.abs(s.pos.x - s.real.x) < 1; }, null, { timeout: 6000, polling: 50 }).catch(() => {});
   const sett = await st(); ok(Math.abs(sett.pos.x - sett.real.x) < 1, 'smoothed pointer catches up');
 
   // --- trail, halo, ripple

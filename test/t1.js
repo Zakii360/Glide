@@ -11,7 +11,7 @@ After blank line.</textarea>
 <br><input id=inp value="Single line input text" style="font:18px Georgia,serif;width:300px;height:40px;padding:0 12px;border:1px solid #888">
 <dialog id=dlg style="padding:40px"><input id=din placeholder="in dialog" style="font:18px sans-serif;padding:8px"></dialog>`;
 (async () => {
-  const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 900, height: 900 } });
+  const b = await chromium.launch({ channel: 'chromium', args: ['--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] }); const page = await b.newPage({ viewport: { width: 900, height: 900 } });
   const inject = await setup(page, {});
   await page.setContent(FIXTURE); await inject();
   let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
@@ -80,10 +80,22 @@ After blank line.</textarea>
   await page.focus('#inp'); await page.keyboard.press('End');
   await page.keyboard.type('abc', { delay: 0 });
   const mid = await page.evaluate(() => { const s = __glideCaret.state(); return { head: s.head.x, tgt: s.tgt.x }; });
-  await page.waitForTimeout(500);
+  // slow machines run fewer frames, so wait for it to settle instead of for a fixed time
+  // headless Chromium sometimes parks rAF until something asks for a frame, so keep asking while we wait
+  await page.evaluate(() => new Promise(done => {
+    const t0 = performance.now();
+    const tick = () => {
+      const s = __glideCaret.state();
+      if ((s.tgt && Math.abs(s.head.x - s.tgt.x) < 0.2) || performance.now() - t0 > 4000) return done();
+      requestAnimationFrame(tick);
+      setTimeout(tick, 100);
+    };
+    tick();
+  }));
   const end = await page.evaluate(() => { const s = __glideCaret.state(); return { head: s.head.x, tgt: s.tgt.x }; });
   ok(mid.head < mid.tgt - 1 || Math.abs(mid.head - mid.tgt) < 0.5, `glide lags then settles (mid ${mid.head.toFixed(1)}/${mid.tgt.toFixed(1)}, end ${end.head.toFixed(1)}/${end.tgt.toFixed(1)})`);
   ok(Math.abs(end.head - end.tgt) < 0.2, 'glide settles exactly');
+  if (Math.abs(end.head - end.tgt) >= 0.2) console.log('STATE', JSON.stringify(await page.evaluate(() => { const s = __glideCaret.state(); return { head: s.head, tail: s.tail, tgt: s.tgt, raf: s.raf, pr: s.pendingRaf, pend: s.pending, shown: s.shown, active: document.activeElement.id, sel: document.activeElement.selectionStart, hidden: document.hidden }; })));
 
   // 5. modal dialog: overlay must sit above the dialog (top layer)
   await page.evaluate(() => { document.getElementById('dlg').showModal(); document.getElementById('din').focus(); });

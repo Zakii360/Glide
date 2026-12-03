@@ -1,6 +1,6 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ channel: 'chromium' });
   for (const scheme of ['light', 'dark']) {
     const ctx = await b.newContext({ viewport: { width: 372, height: 640 }, deviceScaleFactor: 2, colorScheme: scheme });
     const page = await ctx.newPage();

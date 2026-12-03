@@ -428,5 +428,5 @@
     if (paused() || !S.caret.on) teardown(); else schedule('scroll');
   });
 
-  if (globalThis.__GLIDE_TEST__) globalThis.__glideCaret = { locate, activeEditable, state: () => ({ head, tail, tgt, shown, el }) };
+  if (globalThis.__GLIDE_TEST__) globalThis.__glideCaret = { locate, activeEditable, state: () => ({ head, tail, tgt, shown, el, raf, pendingRaf, pending }) };
 })();
