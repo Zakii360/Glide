@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# screenshots the tests write
+/*.png
+test/*.png
