@@ -1,5 +1,8 @@
 # Glide
 
+### Download on Mozilla FireFox! [Download](https://addons.mozilla.org/en-US/firefox/addon/glide/)
+### Watch the trailer! [Trailer](https://www.youtube.com/watch?v=rAfRk5ybyAA)
+
 A smooth text caret and a better mouse pointer, for Firefox and Chrome. Everything runs on your device. There are no accounts, no network requests, no analytics, no web fonts.
 
 ## What it does
