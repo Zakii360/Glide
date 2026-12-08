@@ -1,4 +1,7 @@
-# Glide
+<div align="center">
+  <h1>Glide</h1>
+  <img width="128" height="128" alt="Glide logo" src="https://github.com/Zakii360/Glide/blob/master/icons/icon-128.png?raw=true" />
+</div>
 
 ### Download on Mozilla FireFox! [Download](https://addons.mozilla.org/en-US/firefox/addon/glide/)
 ### Watch the trailer! [Trailer](https://www.youtube.com/watch?v=rAfRk5ybyAA)
