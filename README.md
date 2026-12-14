@@ -4,6 +4,7 @@
 </div>
 
 <div align="center">
+   <p>Install Glide for free by clicking the FireFox logo!</p>
   <a href="https://addons.mozilla.org/en-US/firefox/addon/glide/" aria-label="Install Glide for Firefox"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Firefox_logo%2C_2019.svg" width="48" height="48" alt="Firefox"></a>
   <br>
   <a href="https://www.youtube.com/watch?v=rAfRk5ybyAA"><img src="https://img.youtube.com/vi/rAfRk5ybyAA/hqdefault.jpg" width="640" alt="Watch the Glide trailer"></a>
