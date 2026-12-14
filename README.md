@@ -3,8 +3,11 @@
   <img width="128" height="128" alt="Glide logo" src="https://github.com/Zakii360/Glide/blob/master/icons/icon-128.png?raw=true" />
 </div>
 
-### Download on Mozilla FireFox! [Download](https://addons.mozilla.org/en-US/firefox/addon/glide/)
-### Watch the trailer! [Trailer](https://www.youtube.com/watch?v=rAfRk5ybyAA)
+<div align="center">
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/glide/" aria-label="Install Glide for Firefox"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Firefox_logo%2C_2019.svg" width="48" height="48" alt="Firefox"></a>
+  <br>
+  <a href="https://www.youtube.com/watch?v=rAfRk5ybyAA"><img src="https://img.youtube.com/vi/rAfRk5ybyAA/hqdefault.jpg" width="640" alt="Watch the Glide trailer"></a>
+</div>
 
 A smooth text caret and a better mouse pointer, for Firefox and Chrome. Everything runs on your device. There are no accounts, no network requests, no analytics, no web fonts.
 
